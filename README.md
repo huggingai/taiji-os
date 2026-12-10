@@ -2,7 +2,7 @@
 
 Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.23)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.23) · [Changelog](CHANGELOG.md)
 
 ## Try a two-way pipe
 
@@ -45,7 +45,7 @@ cd '/Applications/Taiji OS.app/Contents/Resources'
 ./taiji --offline exec -c 'help cases'
 ```
 
-Each release includes file checksums. Preview 23 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/SHA256SUMS). Preview 23 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0-preview.23 (2026-12-10)
+
+- Added `lookup --reuse` to reuse a previously scanned prefix when searching the same read-only source file.
+- Added `--delegate` to `lookup` for callers that want to reuse their last explicit scan or index choice for the same intent and source snapshot. The new `help cases` example demonstrates both calls.
+- Bundled Lexpand 0.1.1 for optional offline query expansion on native QEMU. Install it with `pkg add /bin/packages/le.tar`.
+- Increased the boot archive limit from 8 MiB to 10 MiB to leave room for source snapshots alongside the bundled tools.
+
+## 0.1.0-preview.22 (2026-12-09)
+
+- First public developer preview. Boot to a shell in the standalone Apple Silicon app or with the portable QEMU image. The work disk keeps files between boots.
+- Included a two-way pipeline example in `help cases`. Its downstream command asks the upstream tool for a definition while the pipeline is running.
+- Added command history, Tab completion, Ctrl+C and `clear` to the shell.

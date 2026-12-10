@@ -31,12 +31,12 @@ lookup --intent series --delegate --stats | follow /examples/limits.rs 'MAX_STAG
 
 The first search returns the line with the 1024-byte command limit and reports `feedback=saved`. The next one returns the four-stage pipeline limit. Its receipt shows `prior=agent` and `selected=reuse`. When searching your own read-only source snapshot, you can also specify `--scan` to change the preference.
 
-## Run locally
+## Downloads
 
 | Download | Run it |
 | --- | --- |
 | [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
-| [AArch64 image (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 | [Browser edition (.zip)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-web.zip) | Extract and serve the directory as a static site over HTTPS or localhost with the included cross-origin isolation headers. Start the guest in a desktop browser. |
 
 After closing the guest window, you can call the guest from a Mac terminal.
@@ -50,10 +50,10 @@ Each release includes file checksums. Preview 23 uses the same QEMU and GLib bin
 
 ## Optional query expansion
 
-If a document might spell out an acronym, you can ask Lexpand for search terms and pass them to `rg`. For example, this guest pipeline finds a paper titled *Proximal Policy Optimization Algorithms* from the query `PPO`.
+On native QEMU, run these commands at the guest prompt to install Lexpand and search with its offline model. The browser emulator currently reports a model validation error for this example.
 
 ```sh
-le --model /usr/local/share/le-0.1.1.lxp PPO | rg -iF -f - titles.txt
+pkg add /bin/packages/le.tar
+echo 'Proximal Policy Optimization Algorithms' > titles.txt
+le --model /bin/packages/lexpand.lxp PPO | rg -iF -f - titles.txt
 ```
-
-The optional bundle includes the AArch64 command, offline model and installation instructions for a persistent work disk. [Download Lexpand 0.1.1 for Taiji OS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-le-0.1.1-aarch64.tar.gz)

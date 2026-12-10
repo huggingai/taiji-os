@@ -37,7 +37,6 @@ The first search returns the line with the 1024-byte command limit and reports `
 | --- | --- |
 | [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
 | [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
-| [Browser edition (.zip)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-web.zip) | Extract and serve the directory as a static site over HTTPS or localhost with the included cross-origin isolation headers. Start the guest in a desktop browser. |
 
 After closing the guest window, you can call the guest from a Mac terminal.
 

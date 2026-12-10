@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-preview.24 (2026-12-11)
+
+- Added stable execution IDs for background jobs. Reserve an ID with `jobs --reserve` and submit a command with `jobs --start @ID COMMAND`. If the reply is lost, reconnect to the same shell and run `jobs @ID` to check what happened, even after another job takes its slot. Each ID accepts one successful submission. The shell keeps up to 16 IDs and clears them on restart.
+
 ## 0.1.0-preview.23 (2026-12-10)
 
 - Added `lookup --reuse` to reuse a previously scanned prefix when searching the same read-only source file.

@@ -2,7 +2,7 @@
 
 Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.23) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.24) · [Changelog](CHANGELOG.md)
 
 ## Try a two-way pipe
 
@@ -35,8 +35,8 @@ The first search returns the line with the 1024-byte command limit and reports `
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.24/taiji-os-0.1.0-preview.24-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.24/taiji-os-0.1.0-preview.24-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
 After closing the guest window, you can call the guest from a Mac terminal.
 
@@ -45,7 +45,7 @@ cd '/Applications/Taiji OS.app/Contents/Resources'
 ./taiji --offline exec -c 'help cases'
 ```
 
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/SHA256SUMS). Preview 23 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.24/SHA256SUMS). Preview 24 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

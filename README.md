@@ -46,7 +46,7 @@ cd '/Applications/Taiji OS.app/Contents/Resources'
 ./taiji --offline exec -c 'help cases'
 ```
 
-Each release includes file checksums. The [Mac QEMU runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.23/taiji-os-0.1.0-preview.23-macos-runtime-sources.tar) include the dependency sources, both QEMU patches and the build script.
+Each release includes file checksums. Preview 23 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

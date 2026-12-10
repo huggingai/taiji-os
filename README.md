@@ -35,3 +35,13 @@ cd '/Applications/Taiji OS.app/Contents/Resources'
 ```
 
 Each release includes file checksums. The [Mac QEMU runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar) include the dependency sources, both QEMU patches and the build script.
+
+## Optional query expansion
+
+If a document might spell out an acronym, you can ask Lexpand for search terms and pass them to `rg`. For example, this guest pipeline finds a paper titled *Proximal Policy Optimization Algorithms* from the query `PPO`.
+
+```sh
+le --model /usr/local/share/le-0.1.1.lxp PPO | rg -iF -f - titles.txt
+```
+
+The optional bundle includes the AArch64 command, offline model and installation instructions for a persistent work disk. [Download Lexpand 0.1.1 for Taiji OS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-le-0.1.1-aarch64.tar.gz)

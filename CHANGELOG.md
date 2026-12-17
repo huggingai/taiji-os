@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-preview.25 (2026-12-18)
+
+- Added foreground resource profiles. Run `limit --profile NAME --pages N COMMAND`, then query `limit --profile NAME` in the same shell. Compare recent page denials, exit statuses and the latest file I/O across budgets. Reconnecting clients share this history until the shell exits.
+- Added `jobs --stages` and `wait --stages` for background pipelines. Inspect each stage by slot or execution ID. Waiting with `--stages` returns the rightmost nonzero status so a failed upstream tool can prevent publication of a partial result.
+- Added `kill @ID` to stop a live job by execution ID, even when background slots get reused.
+
 ## 0.1.0-preview.24 (2026-12-11)
 
 - Added stable execution IDs for background jobs. Reserve an ID with `jobs --reserve` and submit a command with `jobs --start @ID COMMAND`. If the reply is lost, reconnect to the same shell and run `jobs @ID` to check what happened, even after another job takes its slot. Each ID accepts one successful submission. The shell keeps up to 16 IDs and clears them on restart.

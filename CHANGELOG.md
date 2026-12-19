@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-preview.27 (2026-12-20)
+
+- Added adaptive buffering to ordinary pipelines. A forward pipe starts at 512 bytes and can borrow one 4 KiB page for a 3 KiB buffer when both ends transfer larger blocks. It returns the page when drained. A finite `limit --pages` keeps the small buffer.
+- Reduced disk commits for file redirection by letting `cat` and the kernel transfer larger blocks. Commands still use `|`, `<`, `>` and `>>` as before.
+- Extended Case 10 in `/README.md`. Copy the same file twice to see how a job that peaks at nine pages can finish with eight. Type `help cases` to locate the example.
+- Fixed a shell stack overflow when running scripts that include `help cases`.
+
 ## 0.1.0-preview.26 (2026-12-19)
 
 - Added `exec --report-fd N` to the Mac host CLI. Capture one JSON line per foreground job with stage exit codes, peak pages, allocation denials and file I/O counts. The command keeps its usual stdout and stderr.

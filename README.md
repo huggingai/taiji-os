@@ -2,7 +2,7 @@
 
 Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.26) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.27) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
 
 ## Try a two-way pipe
 
@@ -46,12 +46,25 @@ At seven pages, `limit_mask=2` tells you that the second stage could not start. 
 
 Use a name for comparable inputs. The shell remembers the last eight runs for each of eight recently updated name and budget pairs. A program can recover from a denied request, so check its status and output before deciding to retry. Clients connected to the same running shell can query the history until shutdown.
 
+### Can a nine-page job run with eight?
+
+Try the second part of Case 10 on a fresh work disk.
+
+```sh
+cat /README.md | cat > auto.txt
+limit --profile copy --pages 8 cat /README.md | cat > fixed.txt
+limit --profile copy
+wc -c /README.md auto.txt fixed.txt
+```
+
+The first pipeline can borrow an extra page to write larger blocks. The Mac host report normally shows `peak_pages=9`. The second pipeline keeps the small buffer. Look for `peak=8`, `denied=0` and three matching byte counts before the total.
+
 ## Downloads
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/taiji-os-0.1.0-preview.26-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/taiji-os-0.1.0-preview.26-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/taiji-os-0.1.0-preview.27-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/taiji-os-0.1.0-preview.27-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
 ### Get a job report on the Mac host
 
@@ -93,7 +106,7 @@ The [Apache-2.0 license](agent/LICENSE) covers the Python client and example in 
 
 ### Verify the download
 
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/SHA256SUMS). Preview 26 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/SHA256SUMS). Preview 27 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

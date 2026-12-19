@@ -2,7 +2,7 @@
 
 Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.26) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.26) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
 
 ## Try a two-way pipe
 
@@ -64,6 +64,32 @@ cat job.jsonl
 ```
 
 The pipeline prints `69`. A separate JSON line in `job.jsonl` gives the status of both stages, peak page use and file I/O for that exact call. No second query is needed.
+
+### Run a command from Python
+
+Install the Mac app above and use Python 3.9 or later. The [client](agent/taiji_agent.py) uses only the standard library. From a checkout of this repository, run the [budget example](agent/budget.py).
+
+```sh
+python3 agent/budget.py
+```
+
+At seven pages, the second stage cannot start. The example checks the report, retries this read-only pipeline once with eight pages, and prints `69` to stdout. The decisions go to stderr. Check the result before retrying other jobs. A job can finish successfully after a denied allocation.
+
+```python
+from agent.taiji_agent import run
+
+result = run(["wc", "-w"], input=b"one two three\n")
+print(result.returncode, result.stdout, result.stderr)
+
+pipeline = run("cat /examples/pipes.rs | wc -c")
+print(pipeline.reports[0]["stage_exits"])  # [0, 0]
+```
+
+Pass a list for literal arguments, or a string for the guest shell. Each call starts offline with a disposable work disk. Use `disk="work.img"` to keep guest files, `source="project"` to expose a read-only snapshot at `/src`, or `socket="work.sock"` to join a running guest with its existing disk, source and network settings. Set `cli=` to the launcher path if you installed the app elsewhere.
+
+`returncode` covers the entire command. Each attempted foreground job has one report in execution order. Builtins and skipped commands can leave `reports` empty. Stdout and stderr stay separate as bytes.
+
+The [Apache-2.0 license](agent/LICENSE) covers the Python client and example in `agent/` only. The kernel, release binaries and third-party components are outside this grant.
 
 ### Verify the download
 

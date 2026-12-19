@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-preview.26 (2026-12-19)
+
+- Added `exec --report-fd N` to the Mac host CLI. Capture one JSON line per foreground job with stage exit codes, peak pages, allocation denials and file I/O counts. The command keeps its usual stdout and stderr.
+- Added `limit --profile NAME --predict` to the guest shell. Estimate the chance of hitting each page budget on the next run. The query also shows how the sequence forecast has performed against simpler estimates. The caller decides whether to retry.
+- Updated Case 10 in `/README.md` and `help cases`. Try a pipeline with seven pages, identify which stage could not start, then run it with eight and compare the forecasts.
+
 ## 0.1.0-preview.25 (2026-12-18)
 
 - Added foreground resource profiles. Run `limit --profile NAME --pages N COMMAND`, then query `limit --profile NAME` in the same shell. Compare recent page denials, exit statuses and the latest file I/O across budgets. Reconnecting clients share this history until the shell exits.

@@ -2,7 +2,7 @@
 
 Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.25) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.26) · [Changelog](CHANGELOG.md)
 
 ## Try a two-way pipe
 
@@ -33,15 +33,16 @@ The first search returns the line with the 1024-byte command limit and reports `
 
 ## Compare memory budgets
 
-At the guest prompt, try the same pipeline with two allowances.
+In a fresh guest shell, try Case 10 from `help cases`. Use the same prompt for all four commands.
 
 ```sh
-limit --profile guide --pages 7 cat /README.md | wc -c
-limit --profile guide --pages 8 cat /README.md | wc -c
-limit --profile guide
+limit --profile guide --pages 7 cat /examples/pipes.rs | wc -c
+limit --profile guide --predict
+limit --profile guide --pages 8 cat /examples/pipes.rs | wc -c
+limit --profile guide --predict
 ```
 
-The first command fails to start the second stage. The second prints the guide’s byte count. The query shows both budgets, newest first. On the seven-page row, `limit_mask=2` identifies the second stage.
+At seven pages, `limit_mask=2` tells you that the second stage could not start. At eight, the pipeline prints `69`. The final query estimates the chance of a page denial on the next run in parts per thousand. Look for `limit_per_mille=333` at eight pages and `667` at seven. Each budget has only one observation, so `sequence_supported=0`.
 
 Use a name for comparable inputs. The shell remembers the last eight runs for each of eight recently updated name and budget pairs. A program can recover from a denied request, so check its status and output before deciding to retry. Clients connected to the same running shell can query the history until shutdown.
 
@@ -49,17 +50,24 @@ Use a name for comparable inputs. The shell remembers the last eight runs for ea
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.25/taiji-os-0.1.0-preview.25-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.25/taiji-os-0.1.0-preview.25-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/taiji-os-0.1.0-preview.26-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/taiji-os-0.1.0-preview.26-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
-After closing the guest window, you can call the guest from a Mac terminal.
+### Get a job report on the Mac host
+
+Close the guest window and run this in a writable directory in Terminal.
 
 ```sh
-cd '/Applications/Taiji OS.app/Contents/Resources'
-./taiji --offline exec -c 'help cases'
+taiji='/Applications/Taiji OS.app/Contents/Resources/taiji'
+"$taiji" --offline exec --report-fd 3 -c 'limit --pages 8 cat /examples/pipes.rs | wc -c' 3>job.jsonl
+cat job.jsonl
 ```
 
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.25/SHA256SUMS). Preview 25 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+The pipeline prints `69`. A separate JSON line in `job.jsonl` gives the status of both stages, peak page use and file I/O for that exact call. No second query is needed.
+
+### Verify the download
+
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.26/SHA256SUMS). Preview 26 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

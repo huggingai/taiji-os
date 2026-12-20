@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0 (2026-12-20)
+
+- First stable release of the Rust kernel, shell and guest tools for the Apple Silicon app and the AArch64 QEMU image.
+- A forward pipe now keeps its small buffer when only one free page remains. This leaves the last page available for a required allocation, such as opening a pipe in another job. A finite page limit still disables optional growth.
+- The [GitHub examples](https://github.com/huggingai/taiji-os/tree/v0.1.0#examples) now show how to protect a report, detect a partial count, interpret a zero from search, reconnect to a submitted job and check the source snapshot after a host edit.
+- The guest guide identifies the release and explains when a pipe can borrow a page. Run `help cases` for four examples or `rg -n '^### Case' /README.md` for the full index.
+
 ## 0.1.0-preview.27 (2026-12-20)
 
 - Added adaptive buffering to ordinary pipelines. A forward pipe starts at 512 bytes and can borrow one 4 KiB page for a 3 KiB buffer when both ends transfer larger blocks. It returns the page when drained. A finite `limit --pages` keeps the small buffer.

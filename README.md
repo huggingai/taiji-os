@@ -1,12 +1,26 @@
 # Taiji OS
 
-Taiji OS is a small Rust operating system that boots to a shell. An external agent can send a command, pipe in data, and read stdout, stderr and the exit status.
+Taiji OS is a small Rust operating system that boots to a shell. Your agent runs outside the VM. It can pass data through ordinary pipes, inspect each stage of a failed job and reconnect to the same shell.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download the developer preview](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0-preview.27) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download v0.1.0](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+
+## Examples
+
+Run guest examples offline at the `taiji$` prompt on a fresh work disk. The host examples use the CLI inside the Mac app.
+
+| When you need to… | Try this |
+| --- | --- |
+| Find the definition of a name you just read | [Ask through a pipe](#try-a-two-way-pipe) · [Reuse a search choice](#teach-a-lookup-route) |
+| Avoid replacing a good file with a bad result | [Catch a missing tool](#keep-a-working-report-if-a-tool-cannot-start) · [Catch a partial count](#catch-a-partial-count) |
+| Decide what a zero means | [Compare search exit codes](#tell-an-empty-search-from-a-broken-one) |
+| Choose how much memory to allow | [Predict budget denials](#compare-memory-budgets) · [Try a smaller budget](#can-a-nine-page-job-run-with-eight) |
+| Resume work from a new client | [Check a submitted job](#reconnect-without-submitting-twice) · [Check a source snapshot](#check-which-version-of-a-file-the-vm-sees) |
+| Run a job from an external agent | [Read a JSON report](#get-a-job-report-on-the-mac-host) · [Retry from Python](#run-a-command-from-python) |
+| Search for the full name of an acronym | [Expand a query offline](#optional-query-expansion) |
 
 ## Try a two-way pipe
 
-This example runs on a fresh disk at the `taiji$` prompt.
+**Guest.** How big is the buffer in `Pipe<BLOCK>`? Follow the name `BLOCK` back to its definition.
 
 ```sh
 lookup | follow /examples/pipes.rs '= [Pipe<' 'const ' ': usize'
@@ -18,7 +32,7 @@ lookup | follow /examples/pipes.rs '= [Pipe<' 'const ' ': usize'
 const BLOCK: usize = 512;
 ```
 
-Type `help cases` for more examples and `exit` to shut down.
+Type `help cases` for four starter examples, `rg -n '^### Case' /README.md` for the 13-case index and `exit` to shut down. Some cases in the full guide require a host setup.
 
 ## Teach a lookup route
 
@@ -30,6 +44,46 @@ lookup --intent series --delegate --stats | follow /examples/limits.rs 'MAX_STAG
 ```
 
 The first search returns the line with the 1024-byte command limit and reports `feedback=saved`. The next one returns the four-stage pipeline limit. Its receipt shows `prior=agent` and `selected=reuse`. When searching your own read-only source snapshot, you can also specify `--scan` to change the preference.
+
+## Keep a working report if a tool cannot start
+
+**Guest · Case 09.** On a fresh disk, try to replace a report with the output of a missing command.
+
+```sh
+mkdir /report-demo && echo previous > /report-demo/result
+cat /examples/pipes.rs | missing-tool > /report-demo/result
+echo $?
+cat /report-demo/result
+```
+
+Expect `127`, then `previous`. The shell loads all foreground stages before it opens the output or starts the first stage. If a program fails *after* it starts writing, use a temporary file as in the next example.
+
+## Catch a partial count
+
+**Guest · Case 03.** The first input exists. The second is missing. Run this in a fresh shell with no other background jobs.
+
+```sh
+echo previous > count.txt
+cat /examples/pipes.rs /examples/missing.rs | wc -c > count.next &
+wait --stages %1 && mv count.next count.txt
+cat count.next
+cat count.txt
+```
+
+The shell prints `[1]` for the job. `wait --stages` prints `1 0`. The reader failed, even though the counter successfully wrote `69`. The failed stage prevents the rename, so `count.txt` still holds `previous`. Use the job number you received if it differs.
+
+## Tell an empty search from a broken one
+
+**Guest.** Both pipelines print zero. Check the exit status before treating zero as an answer.
+
+```sh
+rg -F NO_SUCH_SYMBOL /examples/pipes.rs | wc -l
+echo $?
+rg -F NO_SUCH_SYMBOL /examples/missing.rs | wc -l
+echo $?
+```
+
+The first status is `1` (no match). The second is `2` (input error), with a diagnostic on stderr. A caller can accept the first result and investigate the second.
 
 ## Compare memory budgets
 
@@ -57,16 +111,20 @@ limit --profile copy
 wc -c /README.md auto.txt fixed.txt
 ```
 
-The first pipeline can borrow an extra page to write larger blocks. The Mac host report normally shows `peak_pages=9`. The second pipeline keeps the small buffer. Look for `peak=8`, `denied=0` and three matching byte counts before the total.
+The first pipeline can borrow an extra page to write larger blocks when at least two free pages remain. The Mac host report normally shows `peak_pages=9`. The second pipeline keeps the small buffer. Look for `peak=8`, `denied=0` and three matching byte counts before the total.
 
 ## Downloads
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/taiji-os-0.1.0-preview.27-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. This preview is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/taiji-os-0.1.0-preview.27-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/taiji-os-0.1.0-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. The app is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/taiji-os-0.1.0-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
-### Get a job report on the Mac host
+### Verify the download
+
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/SHA256SUMS). Version 0.1.0 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+
+## Get a job report on the Mac host
 
 Close the guest window and run this in a writable directory in Terminal.
 
@@ -78,7 +136,43 @@ cat job.jsonl
 
 The pipeline prints `69`. A separate JSON line in `job.jsonl` gives the status of both stages, peak page use and file I/O for that exact call. No second query is needed.
 
-### Run a command from Python
+## Reconnect without submitting twice
+
+**Mac host.** Use a new empty directory. In one terminal, start an offline VM and leave it running after it prints `ready`.
+
+```sh
+taiji='/Applications/Taiji OS.app/Contents/Resources/taiji'
+mkdir inputs && echo original > inputs/note.txt
+"$taiji" --offline --source inputs --disk work.img --socket ./work.sock serve
+```
+
+In another terminal in the same directory, reserve an ID and save it before submitting. This lets a new client check the job even if the submission reply was lost.
+
+```sh
+taiji='/Applications/Taiji OS.app/Contents/Resources/taiji'
+"$taiji" --socket ./work.sock exec -- jobs --reserve > job.id
+id=$(cat job.id)
+"$taiji" --socket ./work.sock exec -c "jobs --start $id cat /examples/pipes.rs | wc -c > bytes"
+"$taiji" --socket ./work.sock exec -- jobs --stages "$id"
+"$taiji" --socket ./work.sock exec -- wait --stages "$id" && "$taiji" --socket ./work.sock exec -- cat bytes
+```
+
+Look for `Running` or `Done 0 0`, then `0 0` and `69`. A reserved ID accepts one submission. The running shell retains up to 16 IDs. If you see `Expired`, inspect the output before trying again. IDs do not survive a reboot.
+
+## Check which version of a file the VM sees
+
+**Mac host · Case 02.** Continue in the second terminal. Change the host file while the VM is running, then read it again after a cold boot.
+
+```sh
+echo changed > inputs/note.txt
+"$taiji" --socket ./work.sock exec -- cat /src/note.txt
+"$taiji" --socket ./work.sock stop
+"$taiji" --offline --source inputs --disk work.img exec -- cat /src/note.txt /bytes
+```
+
+The running shell prints `original`. The new guest prints `changed` and `69`. Booting refreshes the read-only snapshot in `/src`. The result on the work disk survives.
+
+## Run a command from Python
 
 Install the Mac app above and use Python 3.9 or later. The [client](agent/taiji_agent.py) uses only the standard library. From a checkout of this repository, run the [budget example](agent/budget.py).
 
@@ -103,10 +197,6 @@ Pass a list for literal arguments, or a string for the guest shell. Each call st
 `returncode` covers the entire command. Each attempted foreground job has one report in execution order. Builtins and skipped commands can leave `reports` empty. Stdout and stderr stay separate as bytes.
 
 The [Apache-2.0 license](agent/LICENSE) covers the Python client and example in `agent/` only. The kernel, release binaries and third-party components are outside this grant.
-
-### Verify the download
-
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.27/SHA256SUMS). Preview 27 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Optional query expansion
 

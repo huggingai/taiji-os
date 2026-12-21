@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-21)
+
+- On Mac, `taiji trial DIR --against DISK` compares a completed trial’s file reads with another stopped work disk. It reports matching reads and jobs to review. Use `--decision NAME JOB` to trace a choice back to one or more queries, even if the choice was to skip an action. The caller keeps the answers, checks other inputs and decides what to rerun.
+- [Case 15](https://github.com/huggingai/taiji-os/tree/v0.3.0#check-which-queries-to-repeat) shows how to keep a file header and revisit a skipped export after a file grows. Both downloads include the example in `/README.md`. The trial commands require the Mac launcher.
+- Mac trials can share unchanged disk blocks through copy-on-write on compatible volumes. Each trial still has its own writable disk.
+- When a pipeline sends its output to the terminal, a busy reader gets a chance to allocate memory before the pipe borrows an extra page. Pipelines that write to a file keep their existing batching behavior.
+
 ## 0.2.0 (2026-12-21)
 
 - On Mac, `serve --trial DIR` starts an offline VM with a copy of a work disk or a new blank disk. After stopping the VM, inspect a job’s file changes and see which later jobs read its output. Use `trial DIR --job N --undo NEW.img` to undo that job on a separate disk while keeping independent work. Overlapping writes block undo. Acknowledge affected outputs with `--reviewed PATH` and check them before using the new disk.

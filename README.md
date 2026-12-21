@@ -1,8 +1,12 @@
 # Taiji OS
 
-Taiji OS is a small Rust operating system that boots to a shell. Your agent runs outside the VM. It can pass data through ordinary pipes, inspect each stage of a failed job and reconnect to the same shell. On a Mac, it can also compare a job with previous runs and undo its file changes on a separate disk.
+Taiji OS is a small Rust operating system that boots to a shell. Your agent runs outside the VM. It can pass data through ordinary pipes, inspect each stage of a failed job and reconnect to the same shell. On a Mac, it can also undo a job on a separate disk and check which queries to repeat after a file changes.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download v0.2.0](https://github.com/huggingai/taiji-os/releases/tag/v0.2.0) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download v0.3.0](https://github.com/huggingai/taiji-os/releases/tag/v0.3.0) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+
+## Why Taiji OS?
+
+The name Taiji comes from the I Ching. We like the idea that two sides can shape each other’s next move. In a two-way pipe, a reader sees `BLOCK` and asks for its definition. The line that came downstream determines what the reader asks for, and that question determines what the upstream tool reads next.
 
 ## Examples
 
@@ -16,6 +20,7 @@ Run guest examples offline at the `taiji$` prompt on a fresh work disk. The host
 | Choose how much memory to allow | [Predict budget denials](#compare-memory-budgets) · [Try a smaller budget](#can-a-nine-page-job-run-with-eight) |
 | Resume work from a new client | [Check a submitted job](#reconnect-without-submitting-twice) · [Check a source snapshot](#check-which-version-of-a-file-the-vm-sees) |
 | Compare a job with earlier runs or undo its file changes | [Review an offline trial on Mac](#review-an-offline-trial-on-mac) |
+| Decide which answers still apply after a file changes | [Check which queries to repeat](#check-which-queries-to-repeat) |
 | Run a job from an external agent | [Read a JSON report](#get-a-job-report-on-the-mac-host) · [Retry from Python](#run-a-command-from-python) |
 | Search for the full name of an acronym | [Expand a query offline](#optional-query-expansion) |
 
@@ -33,7 +38,7 @@ lookup | follow /examples/pipes.rs '= [Pipe<' 'const ' ': usize'
 const BLOCK: usize = 512;
 ```
 
-Type `help cases` for four starter examples, `rg -n '^### Case' /README.md` for the 14-case index and `exit` to shut down. Some cases in the full guide require a host setup.
+Type `help cases` for four starter examples, `rg -n '^### Case' /README.md` for the 15-case index and `exit` to shut down. Some cases in the full guide require a host setup.
 
 ## Teach a lookup route
 
@@ -194,16 +199,69 @@ temporary file, then replacing a file in the same directory, counts as a
 replacement of the destination. See `changes` for the actual names.
 Check file contents separately. A match grants no permission to skip review.
 
+## Check which queries to repeat
+
+**Mac host · Case 15.** An agent reads a header and counts the bytes in the same file.
+It uses the count to decide whether to export files over 100 bytes. The first
+file is 69 bytes long, so there is no export job to inspect.
+
+Start in a new directory. Use the same directory in both terminals and run
+`export PATH="/Applications/Taiji OS.app/Contents/Resources:$PATH"` in each.
+In the first terminal, create the file and start a trial.
+
+```sh
+taiji --offline --disk base.img exec -c 'cat /examples/pipes.rs > code'
+taiji --disk base.img --socket ./vm.sock serve --trial checks
+```
+
+After `ready`, use the second terminal. Save the answers on the host.
+
+```sh
+taiji --socket ./vm.sock exec -c 'head -c 16 code' > header
+taiji --socket ./vm.sock exec -c 'wc -c code' > count
+taiji --socket ./vm.sock stop
+cat count
+```
+
+After the first terminal exits, append a second file on the original disk.
+Compare that stopped disk with the trial. Name each decision and the job
+that supplied its input. Repeat the same name to add more inputs.
+
+```sh
+taiji --offline --disk base.img exec -c 'cat /examples/limits.rs >> code'
+taiji trial checks --against base.img --decision header 1 --decision export 2
+```
+
+Expect `"same_reads":[1]` and `"decisions":{"export":[2],"header":[]}`.
+Keep the saved header. Job 2 requested 512 bytes and got only 69. It would
+now get more, so repeat the count and reconsider the skipped export.
+
+```sh
+taiji --offline --disk base.img exec -c 'wc -c code' > count
+cat count
+```
+
+The new count is 128. The caller decides what to export. Taiji never runs
+the commands again or saves their answers for you.
+
+Use this check for deterministic, successful, read-only queries. Keep the
+command, tools, stdin, environment and inputs outside the work disk fixed.
+Check any dependency on metadata, time or other state separately. Compare
+`disk_sha256` with the exact disk version you plan to use. Keep it stopped
+until you act on the report. `same_reads` covers recorded file reads only.
+Inspect `review` for changed reads, writes, directory listings, shared mappings
+and jobs without a verifiable read. If in doubt, repeat the query.
+
 ## Downloads
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/taiji-os-0.2.0-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. The app is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/taiji-os-0.2.0-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.3.0/taiji-os-0.3.0-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. The app is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.3.0/taiji-os-0.3.0-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
 ### Verify the download
 
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/SHA256SUMS). Version 0.2.0 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.3.0/SHA256SUMS). Version 0.3.0 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Get a job report on the Mac host
 

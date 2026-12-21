@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-21)
+
+- On Mac, `serve --trial DIR` starts an offline VM with a copy of a work disk or a new blank disk. After stopping the VM, inspect a job’s file changes and see which later jobs read its output. Use `trial DIR --job N --undo NEW.img` to undo that job on a separate disk while keeping independent work. Overlapping writes block undo. Acknowledge affected outputs with `--reviewed PATH` and check them before using the new disk.
+- Use `trial DIR --job N --accepted OTHER JOB` to compare file operations with jobs you have verified. Repeat the option to count matches across runs and see new or missing operations. A match does not establish that the contents are correct. The caller decides which examples to use.
+- Read [Case 14](https://github.com/huggingai/taiji-os/tree/v0.2.0#review-an-offline-trial-on-mac) in the guest guide included with both downloads. Trial commands require the Mac launcher. The portable QEMU image runs the standard guest kernel.
+
 ## 0.1.0 (2026-12-20)
 
 - First stable release of the Rust kernel, shell and guest tools for the Apple Silicon app and the AArch64 QEMU image.

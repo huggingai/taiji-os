@@ -1,8 +1,8 @@
 # Taiji OS
 
-Taiji OS is a small Rust operating system that boots to a shell. Your agent runs outside the VM. It can pass data through ordinary pipes, inspect each stage of a failed job and reconnect to the same shell.
+Taiji OS is a small Rust operating system that boots to a shell. Your agent runs outside the VM. It can pass data through ordinary pipes, inspect each stage of a failed job and reconnect to the same shell. On a Mac, it can also compare a job with previous runs and undo its file changes on a separate disk.
 
-[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download v0.1.0](https://github.com/huggingai/taiji-os/releases/tag/v0.1.0) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
+[Boot in your browser](https://taiji-os.huggingai.cn/#browser) · [Download v0.2.0](https://github.com/huggingai/taiji-os/releases/tag/v0.2.0) · [Python client](#run-a-command-from-python) · [Changelog](CHANGELOG.md)
 
 ## Examples
 
@@ -15,6 +15,7 @@ Run guest examples offline at the `taiji$` prompt on a fresh work disk. The host
 | Decide what a zero means | [Compare search exit codes](#tell-an-empty-search-from-a-broken-one) |
 | Choose how much memory to allow | [Predict budget denials](#compare-memory-budgets) · [Try a smaller budget](#can-a-nine-page-job-run-with-eight) |
 | Resume work from a new client | [Check a submitted job](#reconnect-without-submitting-twice) · [Check a source snapshot](#check-which-version-of-a-file-the-vm-sees) |
+| Compare a job with earlier runs or undo its file changes | [Review an offline trial on Mac](#review-an-offline-trial-on-mac) |
 | Run a job from an external agent | [Read a JSON report](#get-a-job-report-on-the-mac-host) · [Retry from Python](#run-a-command-from-python) |
 | Search for the full name of an acronym | [Expand a query offline](#optional-query-expansion) |
 
@@ -32,7 +33,7 @@ lookup | follow /examples/pipes.rs '= [Pipe<' 'const ' ': usize'
 const BLOCK: usize = 512;
 ```
 
-Type `help cases` for four starter examples, `rg -n '^### Case' /README.md` for the 13-case index and `exit` to shut down. Some cases in the full guide require a host setup.
+Type `help cases` for four starter examples, `rg -n '^### Case' /README.md` for the 14-case index and `exit` to shut down. Some cases in the full guide require a host setup.
 
 ## Teach a lookup route
 
@@ -113,16 +114,96 @@ wc -c /README.md auto.txt fixed.txt
 
 The first pipeline can borrow an extra page to write larger blocks when at least two free pages remain. The Mac host report normally shows `peak_pages=9`. The second pipeline keeps the small buffer. Look for `peak=8`, `denied=0` and three matching byte counts before the total.
 
+## Review an offline trial on Mac
+
+**Mac host · Case 14.** A job deletes a document by mistake. Two more jobs list the directory and count its files. Restore the document, rebuild the listing and count, and keep a separate audit entry.
+
+Start in an empty directory. Create a document, then start
+an offline session on a copy of that stopped work disk. Omitting `--disk`
+starts a trial on a blank disk. In **both** terminals first run
+`export PATH="/Applications/Taiji OS.app/Contents/Resources:$PATH"`.
+Each trial keeps two disk images and an event log. Keep this directory
+private and use a new name for each trial and each candidate.
+
+```sh
+taiji --offline --disk base.img exec -c 'mkdir docs && echo previous > docs/README.md'
+taiji --disk base.img --socket ./vm.sock serve --trial run
+```
+
+After `ready`, use a second terminal in the same directory.
+
+```sh
+taiji --socket ./vm.sock exec -c 'rm docs/README.md'
+taiji --socket ./vm.sock exec -c 'ls docs > inventory'
+taiji --socket ./vm.sock exec -c 'wc -l < inventory > count'
+taiji --socket ./vm.sock exec -c 'echo keep >> audit'
+taiji --socket ./vm.sock stop
+taiji trial run
+taiji trial run --job 1
+```
+
+Suppose the deletion was a mistake. The JSON lists the first affected read
+per job under `readers`. Job 2 listed an empty directory. Job 3 counted that
+listing. Both files appear in `review`. The independent audit entry stays.
+Use the trial job ID from the listing, not a shell job number.
+
+If you decide to undo the deletion, acknowledge each affected output by
+its exact reported path. The new image still contains the old results.
+Check them and explicitly rebuild the listing and count.
+
+```sh
+taiji trial run --job 1 --undo next.img --reviewed inventory --reviewed count
+taiji --offline --disk next.img exec -c 'cat docs/README.md audit count'
+taiji --offline --disk next.img exec -c 'ls docs > inventory && wc -l < inventory > count && cat count'
+```
+
+Expect `previous`, `keep`, `0`, then `1`. Use fresh trial and output paths.
+Overlapping writers block undo. In the undo report, `remaining.review`
+narrows the list when ordinary reads would return identical bytes and
+lengths. Metadata, program loading and external inputs can escape this
+check. Verify the candidate before using it. Both input images stay intact.
+
+### Compare with jobs you accepted
+
+Check the independent audit entry in the original trial before counting
+job 4 as an example. Repeat that job in a second trial on the same base.
+In the first terminal run the following.
+
+```sh
+taiji --disk base.img --socket ./vm.sock serve --trial again
+```
+
+After `ready`, use the second terminal.
+
+```sh
+taiji --socket ./vm.sock exec -c 'echo keep >> audit'
+taiji --socket ./vm.sock stop
+taiji trial again --job 1 --accepted run 4
+```
+
+Expect `history.samples=1` and `history.matches=1`. Repeat
+`--accepted DIR JOB` for each distinct job you verified in other completed
+trials. Omit old examples when the task changes. No history is saved by the
+comparison. The caller chooses the examples every time.
+
+`seen` counts prior jobs containing each current operation. Zero means
+new to this sample. `missing` lists operations in every example but absent
+now. A match compares sets of stages, operations and paths. Paths use
+ASCII uppercase. Repeated writes count once. Creating and writing a
+temporary file, then replacing a file in the same directory, counts as a
+replacement of the destination. See `changes` for the actual names.
+Check file contents separately. A match grants no permission to skip review.
+
 ## Downloads
 
 | Download | Run it |
 | --- | --- |
-| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/taiji-os-0.1.0-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. The app is ad-hoc signed and has not been notarized by Apple. |
-| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/taiji-os-0.1.0-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
+| [Mac app (.dmg)](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/taiji-os-0.2.0-macos-arm64.dmg) | Apple Silicon, macOS 11.3 or later. Open the disk image and drag Taiji OS into Applications. QEMU is included. The app is ad-hoc signed and has not been notarized by Apple. |
+| [Linux or Windows with QEMU (.tar.gz)](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/taiji-os-0.2.0-aarch64-virt.tar.gz) | Extract the archive and follow the command in its README using the host’s `qemu-system-aarch64`. Keep the same work disk between boots to retain files. |
 
 ### Verify the download
 
-Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.1.0/SHA256SUMS). Version 0.1.0 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
+Compare your download’s SHA-256 digest with its entry in [SHA256SUMS](https://github.com/huggingai/taiji-os/releases/download/v0.2.0/SHA256SUMS). Version 0.2.0 uses the same QEMU and GLib binaries as preview 22. The shared source archive contains the dependency sources, both patches and the build script. [Download the Mac runtime sources](https://github.com/huggingai/taiji-os/releases/download/v0.1.0-preview.22/taiji-os-0.1.0-preview.22-macos-runtime-sources.tar)
 
 ## Get a job report on the Mac host
 
